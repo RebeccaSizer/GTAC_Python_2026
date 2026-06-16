@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MDT Report - {{ metadata.patient }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; color: #333; }
+        h1 { color: #005A9C; border-bottom: 2px solid #005A9C; padding-bottom: 10px; }
+        .metadata { margin-bottom: 30px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; border-left: 4px solid #005A9C; }
+        .metadata p { margin: 5px 0; font-size: 1.1em; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #005A9C; color: white; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .warning-box { background-color: #ffebee; border-left: 5px solid #f44336; padding: 15px; margin-bottom: 20px; }
+        .warning-box h2 { color: #d32f2f; margin-top: 0; font-size: 1.2em; }
+        .warning-box ul { margin: 0; padding-left: 20px; }
+        .warning-box li { color: #b71c1c; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Genomic MDT Report</h1>
+    
+    <div class="metadata">
+        <p><strong>Patient ID:</strong> {{ metadata.patient }}</p>
+        <p><strong>Reference Assembly:</strong> {{ metadata.assembly }}</p>
+        <p><strong>Report Generated:</strong> {{ metadata.date }}</p>
+    </div>
+
+    {% if qc_warnings %}
+    <div class="warning-box">
+        <h2>Quality Control Warnings</h2>
+        <ul>
+            {% for warning in qc_warnings %}
+            <li>{{ warning }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <h2>Quality Distribution</h2>
+    {{ quality_plot | safe }}
+
+    <h8>Variants for Review</h8>
+    <table>
+    <thead>
+        <tr>
+            <th>Gene</th>
+            <th>Position</th>
+            <th>Change</th>
+            <th>Qual</th>
+            <th>AF</th>
+            <th>MQ</th>
+            <th>DP</th>
+            <th>FS</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for variant in variants %}
+        <tr>
+            <td>{{ variant.gene }}</td>
+            <td>{{ variant.position }}</td>
+            <td>{{ variant.change }}</td>
+            <td>{{ variant.quality }}</td>
+            <td>{{ variant.af }}</td>
+            <td>{{ variant.mq }}</td>
+            <td>{{ variant.dp }}</td>
+            <td>{{ variant.fs }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>

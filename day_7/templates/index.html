@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ML Deployment Pipeline</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+        }
+
+        .form-section {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            background-color: #e2e3e5;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        input[type="radio"] {
+            width: auto;
+        }
+
+        input[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .model-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .model-selector label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Dynamic Pipeline Prediction Dashboard</h1>
+
+<div class="container">
+
+    <!-- SINGLE PREDICTION -->
+    <div class="form-section">
+
+        <h2>1. Single Instance Entry</h2>
+
+        <form action="/predict" method="post">
+
+            <label>Select Model:</label>
+
+            <div class="model-selector">
+                <label>
+                    <input type="radio" name="model_choice" value="random_forest" checked>
+                    🌲 Random Forest
+                </label>
+
+                <label>
+                    <input type="radio" name="model_choice" value="neural_network">
+                    🧠 Neural Network
+                </label>
+
+                <label>
+                    <input type="radio" name="model_choice" value="naive_bayes">
+                    🤖 Naive Bayes
+                </label>
+            </div>
+
+            <label>Select MC Variant:</label>
+
+            <select name="mc_variant">
+                {% for variant in mc_variants %}
+                    <option value="{{ variant }}">{{ variant }}</option>
+                {% endfor %}
+            </select>
+
+            {% for feature in numeric_features %}
+                <label for="{{ feature | lower }}">
+                    {{ feature.replace('_', ' ') }}
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    name="{{ feature | lower }}"
+                    id="{{ feature | lower }}"
+                    required>
+            {% endfor %}
+
+            <input type="submit" value="Execute Single Pipeline Run">
+
+        </form>
+
+        {% if result %}
+            <div class="result-box">
+                {{ result }}
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- BATCH PREDICTION -->
+    <div class="form-section">
+
+        <h2>2. Vectorised Processing Panel</h2>
+
+        <form action="/predict_batch"
+              method="post"
+              enctype="multipart/form-data">
+
+            <label>Select Model:</label>
+
+            <div class="model-selector">
+                <label>
+                    <input type="radio" name="model_choice" value="random_forest" checked>
+                    🌲 Random Forest
+                </label>
+
+                <label>
+                    <input type="radio" name="model_choice" value="neural_network">
+                    🧠 Neural Network
+                </label>
+
+                <label>
+                    <input type="radio" name="model_choice" value="naive_bayes">
+                    🤖 Naive Bayes
+                </label>
+            </div>
+
+            <label>Upload Evaluation CSV File:</label>
+
+            <input type="file"
+                   name="file"
+                   accept=".csv"
+                   required>
+
+            <input
+                style="background-color:#007bff;"
+                type="submit"
+                value="Process Batch File Matrices">
+
+        </form>
+
+        {% if batch_error %}
+            <div class="result-box">
+                {{ batch_error }}
+            </div>
+        {% endif %}
+
+        {% if batch_results %}
+
+            <h3>Batch Calculations Output</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>MC Variant</th>
+                        <th>Gene Length</th>
+                        <th>pLI</th>
+                        <th>RS Present</th>
+                        <th>Pathogenic Probability</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for row in batch_results %}
+                    <tr>
+                        <td>{{ row.mc_variant }}</td>
+                        <td>{{ row.gene_length }}</td>
+                        <td>{{ row.pLI | round(2) }}</td>
+                        <td>{{ row.RS_present }}</td>
+                        <td>{{ row.Pathogenic_Probability_Pct | round(2) }}%</td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
