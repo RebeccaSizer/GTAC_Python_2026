@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: mdt-reporter
+Version: 0.1.0
+Summary: An OOP-based clinical reporting tool for MDT meetings.
+Author-email: NHS STP Trainee <trainee@nhs.net>
+Requires-Python: >=3.9
+Requires-Dist: pandas>=3.0.3

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdt-reporter"
+version = "0.1.0"
+description = "An OOP-based clinical reporting tool for MDT meetings."
+authors = [
+    { name = "NHS STP Trainee", email = "trainee@nhs.net" }
+]
+dependencies = [
+    "pandas>=3.0.3",
+    "scikit-learn>=1.9.0",
+    "imblearn>=0.0",
+    "matplotlib>=3.11.0",
+    "shap>=0.52.0"
+]
+
+requires-python = ">=3.9"
+
+[project.scripts]
+mdt-build = "mdt_reporter.cli:main"

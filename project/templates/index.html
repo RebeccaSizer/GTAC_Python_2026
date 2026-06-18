@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pan-Cancer Transcriptomic Classifier</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a365d, #2b6cb0);
+      color: white;
+      padding: 24px 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p  { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+
+    .container {
+      max-width: 860px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: #1a365d;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin: 14px 0 5px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #f7fafc;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+      background: #2b6cb0;
+      color: white;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.88; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #718096;
+      margin-top: 10px;
+    }
+
+    /* Error */
+    .error-box {
+      background: #fff5f5;
+      border: 1px solid #fc8181;
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: #c53030;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Tumour legend */
+    .tumour-legend {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tumour-pill {
+      background: #ebf4ff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .tumour-pill strong {
+      display: block;
+      color: #1a365d;
+      font-size: 0.9rem;
+    }
+
+    /* Prediction banner */
+    .prediction-banner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: linear-gradient(135deg, #1a365d, #2b6cb0);
+      color: white;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .tumour-type  { font-size: 2rem; font-weight: 800; letter-spacing: 1px; }
+    .tumour-name  { font-size: 0.95rem; opacity: 0.85; }
+    .model-label  { font-size: 0.8rem; margin-top: 4px; opacity: 0.7; }
+
+    .confidence-badge { margin-left: auto; text-align: center; }
+    .confidence-badge .pct   { font-size: 2rem; font-weight: 700; }
+    .confidence-badge .clabel { font-size: 0.8rem; opacity: 0.85; }
+
+    /* Low confidence warning */
+    .low-conf-warning {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #856404;
+      margin-bottom: 18px;
+    }
+
+    /* Probability bars */
+    .prob-section h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .prob-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .prob-label {
+      width: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .prob-bar-bg {
+      flex: 1;
+      background: #e2e8f0;
+      border-radius: 4px;
+      height: 18px;
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+
+    .prob-bar-fill.top   { background: #2b6cb0; }
+    .prob-bar-fill.other { background: #90cdf4; }
+
+    .prob-pct {
+      width: 42px;
+      font-size: 0.82rem;
+      text-align: right;
+      color: #4a5568;
+    }
+
+    /* Gene table */
+    .genes-section { margin-top: 24px; }
+
+    .genes-section h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: #1a365d;
+      color: white;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    tr:nth-child(even) td { background: #f7fafc; }
+    tr:hover td { background: #ebf8ff; }
+
+    .direction-promotes   { color: #276749; font-weight: 600; }
+    .direction-suppresses { color: #c53030; font-weight: 600; }
+
+    .shap-bar-bg {
+      width: 100px;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .shap-bar-fill { height: 100%; border-radius: 3px; }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: #718096;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .tumour-legend { grid-template-columns: 1fr 1fr; }
+      .prediction-banner { flex-direction: column; }
+      .confidence-badge { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧬 Pan-Cancer Transcriptomic Subtyping Classifier</h1>
+  <p>Upload an RNA-Seq gene expression profile to predict primary tumour origin with biomarker explanation</p>
+</header>
+
+<div class="container">
+
+  {% if error %}
+  <div class="error-box">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <!-- Upload form -->
+  <div class="card">
+    <h2>🔬 Patient Classification</h2>
+    <form action="/predict" method="post" enctype="multipart/form-data">
+
+      <label>Upload Patient CSV</label>
+      <input type="file" name="file" accept=".csv" required>
+
+      <p class="hint">
+        CSV format: rows = patient sample IDs, columns = gene names with normalised
+        RNA-Seq expression values. The model uses a Random Forest trained on 500
+        SelectKBest genes from the TCGA Pan-Cancer cohort.
+      </p>
+
+      <button class="btn" type="submit">
+        Run Classification + Generate Biomarker Report
+      </button>
+    </form>
+  </div>
+
+  <!-- Tumour reference -->
+  <div class="card">
+    <h2>Tumour Type Reference</h2>
+    <div class="tumour-legend">
+      {% for code, name in tumour_info.items() %}
+      <div class="tumour-pill">
+        <strong>{{ code }}</strong>
+        {{ name }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Result -->
+  {% if result %}
+  <div class="card">
+    <h2>📄 Diagnostic Report — Patient {{ patient_id }}</h2>
+
+    <!-- Prediction banner -->
+    <div class="prediction-banner">
+      <div>
+        <div class="tumour-type">{{ pred_label }}</div>
+        <div class="tumour-name">{{ tumour_info[pred_label] }}</div>
+        <div class="model-label">Model: Random Forest</div>
+      </div>
+      <div class="confidence-badge">
+        <div class="pct">{{ confidence }}%</div>
+        <div class="clabel">Confidence</div>
+      </div>
+    </div>
+
+    <!-- Low confidence warning -->
+    {% if low_confidence %}
+    <div class="low-conf-warning">
+      ⚠️ <strong>Low Confidence Warning:</strong>
+      The highest class probability is below 50%. This prediction is uncertain
+      and must be reviewed by a clinical scientist before acting on this result.
+    </div>
+    {% endif %}
+
+    <!-- Probability bars -->
+    <div class="prob-section">
+      <h3>Class Probabilities</h3>
+      {% for cls, pct in probabilities.items() | sort(attribute='1', reverse=True) %}
+      <div class="prob-row">
+        <span class="prob-label">{{ cls }}</span>
+        <div class="prob-bar-bg">
+          <div class="prob-bar-fill {{ 'top' if cls == pred_label else 'other' }}"
+               style="width: {{ pct }}%"></div>
+        </div>
+        <span class="prob-pct">{{ pct }}%</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- SHAP gene table -->
+    {% if top_genes %}
+    <div class="genes-section">
+      <h3>Top 10 Driving Biomarker Genes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Gene</th>
+            <th>SHAP Value</th>
+            <th>Direction</th>
+            <th>Influence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gene in top_genes %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ gene.gene }}</strong></td>
+            <td>{{ gene.shap_value }}</td>
+            <td class="direction-{{ gene.direction }}">
+              {{ '▲ Promotes' if gene.direction == 'promotes' else '▼ Suppresses' }}
+            </td>
+            <td>
+              <div class="shap-bar-bg">
+                <div class="shap-bar-fill"
+                     style="width: {{ [gene.shap_value | abs * 200, 100] | min }}%;
+                            background: {{ '#276749' if gene.direction == 'promotes' else '#c53030' }}">
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="footer-note">
+        SHAP values indicate each gene's contribution to this specific prediction.
+        Positive values (▲) promote classification toward {{ pred_label }};
+        negative values (▼) suppress it. Values computed using TreeExplainer
+        on the fitted Random Forest classifier.
+      </p>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>
